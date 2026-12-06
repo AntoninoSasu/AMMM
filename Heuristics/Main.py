@@ -37,7 +37,7 @@ class Main:
     def __init__(self, config):
         self.config = config
 
-    def run(self, data):
+    def run(self, data, return_result=False, save_solution=True, progress=None):
         try:
             if self.config.verbose: print('Creating Problem Instance...')
             instance = Instance(self.config, data)
@@ -53,19 +53,29 @@ class Main:
                     self.config.verbose = False
                     greedy = Solver_Greedy(self.config, instance)
                     initialSolution = greedy.solve(solver='Greedy', localSearch=False)
+                    self.config.solver = 'BRKGA'
                     self.config.verbose = verbose
                     decoder = Decoder(self.config, instance)
                     solver = Solver_BRKGA(decoder, instance)
                 else:
                     raise AMMMException('Solver %s not supported.' % str(self.config.solver))
-                solution = solver.solve(solution=initialSolution)
-                print('Solution (CPUid: [TasksId]): %s' % str(solution.cpuIdToListTaskId))
-                solution.saveToFile(self.config.solutionFile)
+                solution = solver.solve(solution=initialSolution, progress=progress)
+                if solution is None:
+                    solution = instance.createSolution()
+                    solution.makeInfeasible()
+                if not return_result:
+                    print('Solution (CPUid: [TasksId]): %s' % str(solution.cpuIdToListTaskId))
+                if save_solution:
+                    solution.saveToFile(self.config.solutionFile)
             else:
                 print('Instance is infeasible.')
                 solution = instance.createSolution()
                 solution.makeInfeasible()
-                solution.saveToFile(self.config.solutionFile)
+                if save_solution:
+                    solution.saveToFile(self.config.solutionFile)
+                solver = None
+            if return_result:
+                return solution, solver
             return 0
         except AMMMException as e:
             print('Exception:', e)
@@ -76,9 +86,20 @@ if __name__ == '__main__':
     parser = ArgumentParser(description='AMMM Lab Heuristics')
     parser.add_argument('-c', '--configFile', nargs='?', type=Path,
                         default=Path(__file__).parent / 'config/config.dat', help='specifies the config file')
+    modes = parser.add_mutually_exclusive_group()
+    modes.add_argument('--tune', type=Path, metavar='GRID_JSON',
+                       help='run a BRKGA grid search using this experiment configuration')
+    modes.add_argument('--benchmark', type=Path, metavar='EXPERIMENT_JSON',
+                       help='run BRKGA once per instance in a concurrent benchmark')
     args = parser.parse_args()
 
     config = DATParser.parse(args.configFile)
+    if args.tune:
+        from Heuristics.tune_BRKGA import run_grid_search
+        sys.exit(run_grid_search(config, args.tune))
+    if args.benchmark:
+        from Heuristics.benchmark_BRKGA import run_benchmark
+        sys.exit(run_benchmark(config, args.benchmark))
     ValidateConfig.validate(config)
     inputData = DATParser.parse(config.inputDataFile)
     ValidateInputData.validate(inputData)

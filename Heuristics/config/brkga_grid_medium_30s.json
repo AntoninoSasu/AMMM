@@ -1,0 +1,32 @@
+{
+  "instances": [
+    "../InstanceGeneratorP2/output/med_0.dat",
+    "../InstanceGeneratorP2/output/med_1.dat"
+  ],
+  "repetitions": 3,
+  "maxExecTime": 30,
+  "seed": 42,
+  "workers": 4,
+  "outputDir": "results/brkga_grid_medium_30s",
+  "parameters": {
+    "IndividualsMultiplier": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "eliteProp": [
+      0.1,
+      0.2,
+      0.3
+    ],
+    "mutantProp": [
+      0.1,
+      0.2
+    ],
+    "inheritanceProb": [
+      0.6,
+      0.7,
+      0.8
+    ]
+  }
+}

@@ -98,15 +98,23 @@ class Solution(_Solution):
         return True
 
     def findFeasibleAssignments(self, taskId):
+        # Evaluate candidates without mutating and recalculating the entire solution
+        # twice per CPU. The remaining CPUs keep their current loads.
         feasibleAssignments = []
-        for cpu in self.cpus:
+        if taskId in self.taskIdToCPUId:
+            return feasibleAssignments
+        suffixMax = [0.0] * (len(self.cpus) + 1)
+        for i in range(len(self.cpus) - 1, -1, -1):
+            suffixMax[i] = max(suffixMax[i + 1], self.loadPerCPUId[self.cpus[i].getId()])
+        prefixMax = 0.0
+        for i, cpu in enumerate(self.cpus):
             cpuId = cpu.getId()
-            feasible = self.assign(taskId, cpuId)
-            if not feasible: continue
-            assignment = Assignment(taskId, cpuId, self.fitness)
-            feasibleAssignments.append(assignment)
-
-            self.unassign(taskId, cpuId)
+            if self.isFeasibleToAssignTaskToCPU(taskId, cpuId):
+                remaining = self.availCapacityPerCPUId[cpuId] - self.tasks[taskId].getTotalResources()
+                load = (cpu.getTotalCapacity() - remaining) / cpu.getTotalCapacity()
+                highest = max(prefixMax, load, suffixMax[i + 1])
+                feasibleAssignments.append(Assignment(taskId, cpuId, highest))
+            prefixMax = max(prefixMax, self.loadPerCPUId[cpuId])
 
         return feasibleAssignments
 

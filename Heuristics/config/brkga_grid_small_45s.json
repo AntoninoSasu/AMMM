@@ -1,0 +1,33 @@
+{
+  "instances": [
+    "../InstanceGeneratorP2/output/small_0.dat",
+    "../InstanceGeneratorP2/output/small_1.dat"
+  ],
+  "repetitions": 3,
+  "maxExecTime": 45,
+  "seed": 42,
+  "workers": 8,
+  "outputDir": "results/brkga_grid_small_45s",
+  "parameters": {
+    "IndividualsMultiplier": [
+      0.5,
+      1.0,
+      2.0
+    ],
+    "eliteProp": [
+      0.1,
+      0.2,
+      0.3
+    ],
+    "mutantProp": [
+      0.1,
+      0.2
+    ],
+    "inheritanceProb": [
+      0.6,
+      0.7,
+      0.8,
+      0.9
+    ]
+  }
+}

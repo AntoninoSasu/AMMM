@@ -1,0 +1,62 @@
+{
+  "workers": 8,
+  "maxExecTime": 600,
+  "seed": 42,
+  "outputDir": "results/brkga_part_d_b",
+  "parameters": {
+    "IndividualsMultiplier": 2.0,
+    "eliteProp": 0.3,
+    "mutantProp": 0.2,
+    "inheritanceProb": 0.6
+  },
+  "instances": [
+    {
+      "size": "small",
+      "path": "../InstanceGeneratorP2/output/small_0.dat"
+    },
+    {
+      "size": "small",
+      "path": "../InstanceGeneratorP2/output/small_1.dat"
+    },
+    {
+      "size": "small",
+      "path": "../InstanceGeneratorP2/output/small_2.dat"
+    },
+    {
+      "size": "medium",
+      "path": "../InstanceGeneratorP2/output/med_0.dat"
+    },
+    {
+      "size": "medium",
+      "path": "../InstanceGeneratorP2/output/med_1.dat"
+    },
+    {
+      "size": "medium",
+      "path": "../InstanceGeneratorP2/output/med_2.dat"
+    },
+    {
+      "size": "large",
+      "path": "../InstanceGeneratorP2/output/large_0.dat"
+    },
+    {
+      "size": "large",
+      "path": "../InstanceGeneratorP2/output/large_1.dat"
+    },
+    {
+      "size": "large",
+      "path": "../InstanceGeneratorP2/output/large_2.dat"
+    },
+    {
+      "size": "extra-large",
+      "path": "../InstanceGeneratorP2/output/xl_0.dat"
+    },
+    {
+      "size": "extra-large",
+      "path": "../InstanceGeneratorP2/output/xl_1.dat"
+    },
+    {
+      "size": "extra-large",
+      "path": "../InstanceGeneratorP2/output/xl_2.dat"
+    }
+  ]
+}

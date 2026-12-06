@@ -22,18 +22,22 @@ class _Decoder(object):
         self.config = config
         self.instance = instance
 
-    def decode(self, generation):
+    def decode(self, generation, should_stop=None, on_decoded=None):
         numDecoded = 0
         bestInGeneration = {'chr':None, 'solution':None, 'fitness':float('inf')}
         for individual in generation:
-            numDecoded += 1
+            if should_stop is not None and should_stop():
+                return bestInGeneration, numDecoded, False
             if individual['fitness'] is None:
                 solution, fitness = self.decodeIndividual(individual['chr'])
                 individual['solution'] = solution
                 individual['fitness'] = fitness
+                numDecoded += 1
+                if on_decoded is not None:
+                    on_decoded(individual)
             if individual['fitness'] < bestInGeneration['fitness']:
                 bestInGeneration = individual
-        return bestInGeneration, numDecoded
+        return bestInGeneration, numDecoded, True
 
     def getConfiguration(self):
         return self.config
