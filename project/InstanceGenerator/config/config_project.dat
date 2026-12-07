@@ -1,0 +1,14 @@
+# we've made output directory relative to the configuration file.
+instancesDirectory = ../output;
+fileNamePrefix = instance;
+fileNameExtension = dat;
+numInstances = 3;
+
+N = 20;
+L = 2;
+U = 5;
+T = 40;
+minProfit = 0;
+maxProfit = 10;
+minEnergy = 0;
+maxEnergy = 10;
