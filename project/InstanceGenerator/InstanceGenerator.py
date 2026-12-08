@@ -42,7 +42,7 @@ def max_profit(profits, L, U):
 
 class InstanceGenerator:
     def __init__(self, config, config_directory):
-        if config["N"] >= 0:
+        if config["N"] <= 0:
             raise AMMMException("N must be larger than 0")
         if config["targetPercentage"] <= 0 or config["targetPercentage"] >= 100:
             raise AMMMException("Target percentage must be larger than 0")
