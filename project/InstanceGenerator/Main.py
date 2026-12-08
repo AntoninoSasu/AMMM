@@ -7,7 +7,7 @@ from InstanceGenerator import InstanceGenerator
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("N", type=int, help="number of time periods (at least 1)")
-    parser.add_argument("target_percent", type=int, help="target as a percentage of maximum profit (0–100)")
+    parser.add_argument("target_percentage", type=int, help="target as a percentage of maximum profit (0–100)")
     parser.add_argument("name", help="output filename")
     args = parser.parse_args()
     name = args.name if args.name.endswith(".dat") else args.name + ".dat"
@@ -17,7 +17,7 @@ def main():
         "fileNameExtension": "dat",
         "numInstances": 1,
         "N": args.N,
-        "targetPercent": args.target_percent,
+        "targetPercentage": args.target_percentage,
         "minProfit": 0,
         "maxProfit": 10,
         "minEnergy": 0,

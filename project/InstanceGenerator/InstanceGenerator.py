@@ -69,7 +69,7 @@ class InstanceGenerator:
                 for _ in range(instance["N"])
             ]
             instance["T"] = (
-                config["targetPercent"] * max_profit(instance["P"], L, U) // 100
+                config["targetPercentage"] * max_profit(instance["P"], L, U) // 100
             )
 
             suffix = f"_{i}" if config["numInstances"] > 1 else ""
