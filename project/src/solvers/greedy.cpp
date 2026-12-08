@@ -61,7 +61,8 @@ std::vector<bool> greedySolve(Problem problem,
     efficientPoints.push_back({.problemPosition = (int)i, .factor = factor});
     initialPositionFactors[i] = factor;
   }
-  // The deque keeps this order as candidates are removed.
+
+  // we order best to worst once
   std::sort(efficientPoints.begin(), efficientPoints.end(),
             [](const timeQuant &a, const timeQuant &b) {
               return comparator{}(b, a);
