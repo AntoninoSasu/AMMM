@@ -1,8 +1,8 @@
-CXX ?= clang
+CXX ?= clang++
 CXXFLAGS ?= -std=c++20 -O2 -Wall
 BUILD_DIR := build
 TARGET := $(BUILD_DIR)/project
-SOURCES := project.cpp solvers/greedy.cpp
+SOURCES := project.cpp solvers/greedy.cpp solvers/local_search.cpp solvers/grasp.cpp
 OBJECTS := $(SOURCES:%.cpp=$(BUILD_DIR)/%.o)
 DEPS := $(OBJECTS:.o=.d)
 

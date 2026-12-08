@@ -10,7 +10,7 @@ class ValidateConfig:
     @staticmethod
     def validate(config):
         required = ("instancesDirectory", "fileNamePrefix", "fileNameExtension",
-                    "numInstances", "N", "L", "U", "T", "minProfit",
+                    "numInstances", "N", "targetPercent", "minProfit",
                     "maxProfit", "minEnergy", "maxEnergy")
         for name in required:
             if name not in config:
@@ -22,12 +22,11 @@ class ValidateConfig:
             if any(c in config[name] for c in "/\\") or config[name] in (".", ".."):
                 raise ValueError(f"{name} must not contain a path")
         _integer("numInstances", config["numInstances"], 1)
-        for name in ("N", "L", "U"):
-            _integer(name, config[name], 1)
-        for name in ("T", "minProfit", "maxProfit", "minEnergy", "maxEnergy"):
+        _integer("N", config["N"], 1)
+        for name in ("targetPercent", "minProfit", "maxProfit", "minEnergy", "maxEnergy"):
             _integer(name, config[name])
-        if not config["L"] <= config["U"] <= config["N"]:
-            raise ValueError("Must satisfy 1 <= L <= U <= N")
+        if config["targetPercent"] > 100:
+            raise ValueError("targetPercent must be between 0 and 100")
         for minimum, maximum in (("minProfit", "maxProfit"), ("minEnergy", "maxEnergy")):
             if config[minimum] > config[maximum]:
                 raise ValueError(f"{minimum} must be <= {maximum}")

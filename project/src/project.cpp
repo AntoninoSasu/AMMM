@@ -1,13 +1,14 @@
-#include "solvers/greedy.h"
 #include "problem.h"
+#include "solvers/grasp.h"
+#include "solvers/greedy.h"
+#include "solvers/local_search.h"
 
-#include <algorithm>
 #include <cstdlib>
 #include <filesystem>
 #include <fstream>
 #include <iostream>
+#include <limits>
 #include <optional>
-#include <queue>
 #include <stdio.h>
 #include <string>
 #include <unordered_map>
@@ -72,35 +73,46 @@ std::optional<Problem> loadConfig(std::filesystem::path &path) {
 }
 
 int main(int argc, char **argv) {
-  if (argc != 2 && argc != 3) {
+  if (argc != 3 && argc != 5) {
     std::cerr << "Usage: " << argv[0]
-              << " [greedy|local-search|grasp] instance.dat\n";
+              << " [greedy|local-search|grasp] instance.dat [iterations alpha]\n";
     return 1;
   }
 
-  const std::string algorithm = argc == 3 ? argv[1] : "greedy";
-  if (algorithm == "local-search" || algorithm == "grasp") {
-    std::cerr << "Algorithm '" << algorithm << "' is not implemented yet.\n";
+  std::filesystem::path path(argv[2]);
+  Problem problem = loadConfig(path).value();
+
+  const std::string algorithm = argv[1];
+  if (argc == 5 && algorithm != "grasp") {
+    std::cerr << "Iterations, alpha are only available for GRASP.\n";
     return 1;
   }
-  if (algorithm != "greedy") {
+  std::vector<bool> solution;
+  if (algorithm == "greedy" || algorithm == "local-search") {
+    solution = greedySolve(problem, greedy::bestAndPop);
+    if (solution.empty()) {
+      std::cout << "Couldn't find solution w/ greedy";
+      exit(1);
+    }
+    if (algorithm == "local-search")
+      solution = localSearch(problem, solution, LS_strategy::Displacement);
+  } else if (algorithm == "grasp") {
+    if (argc == 3) {
+      solution = graspSolve(problem);
+    } else {
+      int iterations = std::stoi(argv[3]);
+      double alpha = std::stod(argv[4]);
+      solution = graspSolve(problem, iterations, alpha);
+    }
+  } else {
     std::cerr << "Unknown algorithm: " << algorithm << '\n';
     return 1;
   }
 
-  std::filesystem::path path(argv[argc - 1]);
-  auto loaded = loadConfig(path);
-  if (!loaded) {
-    std::cerr << "Could not load instance: " << path << '\n';
-    return 1;
-  }
-  Problem problem = std::move(*loaded);
+  // problem.print();
 
-  problem.print();
-
-  auto solution = greedySolve(problem);
   if (solution.empty()) {
-    std::cout << "Couldn't find solution w/ greedy";
+    std::cerr << "Couldn't find a solution with " << algorithm << '\n';
     exit(1);
   }
 
