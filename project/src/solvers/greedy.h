@@ -1,9 +1,9 @@
 #pragma once
 
 #include "../problem.h"
+#include <deque>
 #include <functional>
 #include <optional>
-#include <queue>
 #include <vector>
 
 struct timeQuant {
@@ -18,7 +18,7 @@ struct comparator {
     }
 };
 
-using candidateQueue = std::priority_queue<timeQuant, std::vector<timeQuant>, comparator>;
+using candidateQueue = std::deque<timeQuant>;
 
 int resultingGroupSize(const std::vector<bool>& result, int pos);
 
@@ -27,8 +27,8 @@ std::vector<bool> greedySolve(Problem problem, const candidateSelector& findAndP
 
 namespace greedy {
     constexpr auto bestAndPop = [](candidateQueue& queue, const std::vector<bool>&) {
-        auto best = queue.top();
-        queue.pop();
+        auto best = queue.front();
+        queue.pop_front();
         return best;
     };
 };

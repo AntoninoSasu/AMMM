@@ -1,12 +1,10 @@
-"""Generate random integer instances in the project's OPL .dat format."""
-
 import random
 from array import array
 from collections import deque
 from math import isqrt
 from pathlib import Path
 
-from ValidateConfig import ValidateConfig
+from AMMMGlobals import AMMMException
 
 
 # we use dp to calculate the max profit obtainable with our values of P, U, L
@@ -25,30 +23,30 @@ def max_profit(profits, L, U):
     for end in range(L, len(profits) + 1):
         start = end - L
         score = best[max(0, start - 1)] - prefix[start]
-        while (
-            candidates and candidates[-1][1] <= score
-        ):  # we clear equal or worse candidates
+        while candidates and candidates[-1][1] <= score:  # we clear equal or worse candidates
             candidates.pop()
 
         candidates.append((start, score))
 
-        while (
-            candidates and candidates[0][0] < end - U
-        ):  # we clear unfeasible candidates
+        while candidates and candidates[0][0] < end - U:  # we clear unfeasible candidates
             candidates.popleft()
 
         # we carry the best forward or replace it with our new calculated best
-        value = best[-1]
+        latestBest = best[-1]
         if candidates:
-            value = max(value, prefix[end] + candidates[0][1])
-        best.append(value)
+            latestBest = max(latestBest, prefix[end] + candidates[0][1])
+        best.append(latestBest)
 
     return best[-1]
 
 
 class InstanceGenerator:
     def __init__(self, config, config_directory):
-        ValidateConfig.validate(config)
+        if config["N"] >= 0:
+            raise AMMMException("N must be larger than 0")
+        if config["targetPercentage"] <= 0 or config["targetPercentage"] >= 100:
+            raise AMMMException("Target percentage must be larger than 0")
+
         self.config = config
         self.config_directory = Path(config_directory)
 
@@ -59,9 +57,9 @@ class InstanceGenerator:
         paths = []
         for i in range(config["numInstances"]):
             n = config["N"]
-            minimum = random.randint(1, min(int(1.5 * isqrt(n)), n))
-            maximum = random.randint(min(n, minimum), min(n, 4 * minimum))
-            instance = {"N": n, "L": minimum, "U": maximum}
+            L = random.randint(1, min(int(1.5 * isqrt(n)), n))
+            U = random.randint(min(n, L), min(n, 4 * L))
+            instance = {"N": n, "L": L, "U": U}
             instance["P"] = [
                 random.randint(config["minProfit"], config["maxProfit"])
                 for _ in range(instance["N"])
@@ -71,11 +69,9 @@ class InstanceGenerator:
                 for _ in range(instance["N"])
             ]
             instance["T"] = (
-                config["targetPercent"]
-                * max_profit(instance["P"], minimum, maximum)
-                // 100
+                config["targetPercent"] * max_profit(instance["P"], L, U) // 100
             )
-            ValidateConfig.validate_instance(instance)
+
             suffix = f"_{i}" if config["numInstances"] > 1 else ""
             path = (
                 output

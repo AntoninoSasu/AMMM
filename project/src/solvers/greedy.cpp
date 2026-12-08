@@ -2,9 +2,7 @@
 
 #include <algorithm>
 #include <cstdlib>
-#include <functional>
 #include <optional>
-#include <queue>
 #include <utility>
 #include <vector>
 
@@ -16,7 +14,6 @@ double obtainFactor(const Problem &problem, int i) {
   // end), therefore 4 total
   int initialI = std::max(i - (L - 1) / 2, 0);
   int finalI = std::min(i + L / 2, (int)problem.energy.size() - 1);
-  int extraToAdd = std::max(initialI - (i - L / 2) + (i + L / 2) - finalI, 1);
 
   double totalEnergy{}, totalProfit{};
 
@@ -27,7 +24,7 @@ double obtainFactor(const Problem &problem, int i) {
     totalProfit += multiplier * problem.profit[x];
   }
 
-  return extraToAdd * (totalProfit + 1) / (totalEnergy + 1);
+  return (totalProfit + 1) / (totalEnergy + 1);
 }
 
 int resultingGroupSize(const std::vector<bool> &result, int pos) {
@@ -50,13 +47,10 @@ int findFirstEmpty(const std::vector<bool> &result, int pos, bool goingRight) {
   return goingRight ? result.size() : -1;
 }
 
-using candidateQueue =
-    std::priority_queue<timeQuant, std::vector<timeQuant>, comparator>;
-
-std::vector<bool>
-greedySolve(Problem problem, const candidateSelector& findAndPop) {
-  const int minRun = problem.parameters.at('L');
-  const int maxRun = problem.parameters.at('U');
+std::vector<bool> greedySolve(Problem problem,
+                              const candidateSelector &findAndPop) {
+  const int L = problem.parameters.at('L');
+  const int U = problem.parameters.at('U');
   const int N = problem.energy.size();
 
   candidateQueue efficientPoints;
@@ -64,9 +58,14 @@ greedySolve(Problem problem, const candidateSelector& findAndPop) {
 
   for (size_t i = 0; i < N; i++) {
     double factor = obtainFactor(problem, i);
-    efficientPoints.push({.problemPosition = (int)i, .factor = factor});
+    efficientPoints.push_back({.problemPosition = (int)i, .factor = factor});
     initialPositionFactors[i] = factor;
   }
+  // The deque keeps this order as candidates are removed.
+  std::sort(efficientPoints.begin(), efficientPoints.end(),
+            [](const timeQuant &a, const timeQuant &b) {
+              return comparator{}(b, a);
+            });
 
   // we choose the most efficient spot and advance from there each time to left
   // or right if we meet conditions and it is more efficient
@@ -75,7 +74,8 @@ greedySolve(Problem problem, const candidateSelector& findAndPop) {
   while (accProfit < problem.parameters.at('T') && !efficientPoints.empty()) {
     // we pick the best point we have
     const std::optional<timeQuant> selected = findAndPop(efficientPoints, result);
-    if (!selected) break;
+    if (!selected)
+      break;
     const timeQuant best = *selected;
 
     const int pos = best.problemPosition;
@@ -85,30 +85,32 @@ greedySolve(Problem problem, const candidateSelector& findAndPop) {
     std::vector<bool> tentativeResult = result;
     int tentativeProfit = accProfit;
     int groupSize = resultingGroupSize(tentativeResult, pos);
-    if (groupSize > maxRun)
+    if (groupSize > U)
       continue;
 
     tentativeResult[pos] = true;
     tentativeProfit += problem.profit[pos];
 
-    while (groupSize < maxRun) {
+    while (groupSize < U) {
       int left = findFirstEmpty(tentativeResult, pos - 1, false);
       int right = findFirstEmpty(tentativeResult, pos + 1, true);
-      const bool canLeft = left >= 0 && resultingGroupSize(tentativeResult, left) <= maxRun;
-      const bool canRight = right < N && resultingGroupSize(tentativeResult, right) <= maxRun;
+      const bool canLeft = left >= 0 && resultingGroupSize(tentativeResult, left) <= U;
+      const bool canRight = right < N && resultingGroupSize(tentativeResult, right) <= U;
       if (!canLeft && !canRight)
         break;
 
-      const int next = canLeft && (!canRight ||
-          initialPositionFactors[left] >=initialPositionFactors[right]) ? left : right;
+      const int next =
+          canLeft && (!canRight || initialPositionFactors[left] >=
+                                       initialPositionFactors[right])
+            ? left : right;
 
       groupSize = resultingGroupSize(tentativeResult, next);
       tentativeResult[next] = true;
       tentativeProfit += problem.profit[next];
     }
 
-    if (groupSize >= minRun && groupSize <= maxRun) {
-      result = std::move(tentativeResult); //we avoid copying a 2nd time
+    if (groupSize >= L && groupSize <= U) {
+      result = std::move(tentativeResult); // we avoid copying a 2nd time
       accProfit = tentativeProfit;
     }
   }

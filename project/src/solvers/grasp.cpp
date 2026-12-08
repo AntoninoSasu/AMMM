@@ -14,11 +14,8 @@ std::optional<timeQuant> computeRCL(candidateQueue &queue,
   if (!(alpha >= 0.0 && alpha <= 1.0))
     throw std::invalid_argument("alpha must be between 0 and 1");
 
-  candidateQueue remaining = queue;
   std::vector<timeQuant> valid;
-  while (!remaining.empty()) {
-    const timeQuant candidate = remaining.top();
-    remaining.pop();
+  for (const timeQuant &candidate : queue) {
     const int pos = candidate.problemPosition;
     if (pos >= 0 && pos < partialSolution.size() && !partialSolution[pos] &&
         resultingGroupSize(partialSolution, pos) <= maxRun)
@@ -28,7 +25,7 @@ std::optional<timeQuant> computeRCL(candidateQueue &queue,
   if (valid.empty())
     return std::nullopt;
 
-  // scores are ordered from highest to lowest by the priority queue
+  // candidates are already ordered from highest to lowest score
   const double best = valid.front().factor;
   const double worst = valid.back().factor;
   const double cutoff = best - alpha * (best - worst);
@@ -43,25 +40,18 @@ std::optional<timeQuant> computeRCL(candidateQueue &queue,
   const timeQuant chosen = valid[pick(rng)];
 
   // remove chosen from greedy's queue
-  candidateQueue kept;
-  bool removed = false;
-  while (!queue.empty()) {
-    const auto candidate = queue.top();
-    queue.pop();
-    if (!removed && candidate.problemPosition == chosen.problemPosition)
-      removed = true;
-    else
-      kept.push(candidate);
-  }
-  queue = std::move(kept);
+  auto selected = std::find_if(queue.begin(), queue.end(),
+                               [&](const timeQuant &candidate) {
+                                 return candidate.problemPosition == chosen.problemPosition;
+                               });
+  queue.erase(selected);
   return chosen;
 }
 
 std::vector<bool> graspSolve(const Problem &problem, int iterations,
                              double alpha) {
   if (iterations <= 0 || !(alpha >= 0.0 && alpha <= 1.0))
-    throw std::invalid_argument(
-        "iterations must be positive and alpha between 0 and 1");
+    throw std::invalid_argument("iterations must be positive and alpha between 0 and 1");
 
   std::mt19937 rng(std::random_device{}());
   std::vector<bool> bestSolution;

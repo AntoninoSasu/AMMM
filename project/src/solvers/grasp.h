@@ -5,8 +5,9 @@
 #include <random>
 #include <vector>
 
-std::optional<timeQuant> computeRCL(candidateQueue& queue,
-                                    const std::vector<bool>& partialSolution,
-                                    int maxRun, double alpha, std::mt19937& rng);
-std::vector<bool> graspSolve(const Problem& problem, int iterations = 100,
-                             double alpha = 0.3);
+std::optional<timeQuant> computeRCL(candidateQueue &queue,
+                                    const std::vector<bool> &partialSolution,
+                                    int maxRun, double alpha,
+                                    std::mt19937 &rng);
+std::vector<bool> graspSolve(const Problem &problem, int iterations,
+                             double alpha);

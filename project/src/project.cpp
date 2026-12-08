@@ -98,7 +98,7 @@ int main(int argc, char **argv) {
       solution = localSearch(problem, solution, LS_strategy::Displacement);
   } else if (algorithm == "grasp") {
     if (argc == 3) {
-      solution = graspSolve(problem);
+      solution = graspSolve(problem, 1000, 0.4);
     } else {
       int iterations = std::stoi(argv[3]);
       double alpha = std::stod(argv[4]);
@@ -117,6 +117,14 @@ int main(int argc, char **argv) {
   }
 
   int start = -1;
+  int sum = 0;
+  for (int i = 0; i < solution.size(); i++) {
+      if (solution[i])
+          sum += problem.energy[i];
+  }
+
+  std::cout << sum << '\n';
+
   for (size_t i = 0; i < solution.size(); i++) {
     if (start == -1 && solution[i])
       start = i;
